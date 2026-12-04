@@ -24,6 +24,11 @@ type DetectedMisconfiguration struct {
 
 	// For debugging
 	Traces []string `json:",omitempty"`
+
+	// Sources records which input reports contributed this finding after a merge.
+	// It is populated only by report merging (e.g. `trivy merge`) and stays empty
+	// for ordinary single scans, so existing report consumers are unaffected.
+	Sources []FindingSource `json:",omitempty"`
 }
 
 // MisconfStatus represents a status of misconfiguration

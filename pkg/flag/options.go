@@ -431,6 +431,7 @@ type Options struct {
 	ScanOptions
 	SecretOptions
 	VulnerabilityOptions
+	MergeOptions
 
 	// Trivy's version, not populated via CLI flags
 	AppVersion string

@@ -156,6 +156,7 @@ nav:
           - Developer guide: guide/plugin/developer-guide.md
       - Advanced:
           - Modules: guide/advanced/modules.md
+          - Merging and Deduplicating Reports: guide/advanced/merge.md
           - Connectivity and Network considerations: guide/advanced/air-gap.md
           - Self-Hosting Trivy's Databases: guide/advanced/self-hosting.md
           - Container Image:
@@ -176,6 +177,7 @@ nav:
                   - Clean: guide/references/configuration/cli/trivy_clean.md
                   - Config: guide/references/configuration/cli/trivy_config.md
                   - Convert: guide/references/configuration/cli/trivy_convert.md
+                  - Merge: guide/references/configuration/cli/trivy_merge.md
                   - Filesystem: guide/references/configuration/cli/trivy_filesystem.md
                   - Image: guide/references/configuration/cli/trivy_image.md
                   - Kubernetes: guide/references/configuration/cli/trivy_kubernetes.md

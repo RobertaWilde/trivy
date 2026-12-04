@@ -1,0 +1,54 @@
+{
+  "SchemaVersion": 2,
+  "ArtifactName": "auth-service",
+  "ArtifactType": "filesystem",
+  "Results": [
+    {
+      "Target": "Dockerfile",
+      "Class": "config",
+      "Type": "dockerfile",
+      "MisconfSummary": {"Successes": 0, "Failures": 3},
+      "Misconfigurations": [
+        {
+          "Type": "dockerfile",
+          "ID": "AVD-DS-0001",
+          "Title": "No HEALTHCHECK instruction",
+          "Severity": "MEDIUM",
+          "Status": "FAIL",
+          "Message": "Add a HEALTHCHECK instruction",
+          "CauseMetadata": {
+            "Resource": "Dockerfile.",
+            "StartLine": 1,
+            "EndLine": 12
+          }
+        },
+        {
+          "Type": "dockerfile",
+          "ID": "AVD-DS-0002",
+          "Title": "No USER instruction",
+          "Severity": "HIGH",
+          "Status": "FAIL",
+          "Message": "Add a USER instruction",
+          "CauseMetadata": {
+            "Resource": "Dockerfile.",
+            "StartLine": 1,
+            "EndLine": 12
+          }
+        },
+        {
+          "Type": "dockerfile",
+          "ID": "AVD-DS-0010",
+          "Title": "Config-only issue (auth-service)",
+          "Severity": "LOW",
+          "Status": "FAIL",
+          "Message": "This issue is only found by the config scan",
+          "CauseMetadata": {
+            "Resource": "Dockerfile.",
+            "StartLine": 13,
+            "EndLine": 14
+          }
+        }
+      ]
+    }
+  ]
+}

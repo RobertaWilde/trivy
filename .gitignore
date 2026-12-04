@@ -41,5 +41,8 @@ dist
 gpg.key
 cmd/trivy/trivy
 
+# Local build/test working directory
+.gotmp/
+
 # RPM
 *.rpm

@@ -70,6 +70,11 @@ type ResultClass string
 type Compliance = string
 type Format string
 
+// FindingSource identifies one of the input reports that contributed a finding
+// during report merging. It is used to attribute merged findings back to the
+// scans that discovered them (e.g. a configuration scan and an image scan).
+type FindingSource = ftypes.FindingSource
+
 const (
 	ClassUnknown     ResultClass = "unknown"
 	ClassOSPkg       ResultClass = "os-pkgs"      // For detected packages and vulnerabilities in OS packages

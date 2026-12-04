@@ -19,6 +19,7 @@ import (
 	"github.com/aquasecurity/trivy/pkg/commands/auth"
 	"github.com/aquasecurity/trivy/pkg/commands/clean"
 	"github.com/aquasecurity/trivy/pkg/commands/convert"
+	mergecmd "github.com/aquasecurity/trivy/pkg/commands/merge"
 	"github.com/aquasecurity/trivy/pkg/commands/server"
 	"github.com/aquasecurity/trivy/pkg/fanal/analyzer"
 	"github.com/aquasecurity/trivy/pkg/flag"
@@ -94,6 +95,7 @@ func NewApp() *cobra.Command {
 		NewServerCommand(globalFlags),
 		NewConfigCommand(globalFlags),
 		NewConvertCommand(globalFlags),
+		NewMergeCommand(globalFlags),
 		NewPluginCommand(globalFlags),
 		NewModuleCommand(globalFlags),
 		NewKubernetesCommand(globalFlags),
@@ -692,6 +694,56 @@ func NewServerCommand(globalFlags *flag.GlobalFlagGroup) *cobra.Command {
 	cmd.SetFlagErrorFunc(flagErrorFunc)
 	serverFlags.AddFlags(cmd)
 	cmd.SetUsageTemplate(fmt.Sprintf(usageTemplate, serverFlags.Usages(cmd)))
+
+	return cmd
+}
+
+func NewMergeCommand(globalFlags *flag.GlobalFlagGroup) *cobra.Command {
+	mergeFlags := flag.Flags{
+		globalFlags,
+		flag.NewMergeFlagGroup(),
+		flag.NewReportFlagGroup(),
+	}
+
+	cmd := &cobra.Command{
+		Use:     "merge [flags] RESULT_JSON [RESULT_JSON...]",
+		GroupID: groupUtility,
+		Short:   "Merge multiple Trivy JSON reports and deduplicate findings",
+		Long: `Merge multiple Trivy JSON reports into a single report.
+
+It is intended for workflows where the same project is scanned by more than
+one scan type (for example 'trivy config' and 'trivy image'). Findings are
+merged and deduplicated by resource and rule, so each issue is counted once.
+Every contributing scan is recorded in the 'Sources' field of the merged
+findings, retaining the evidence from both reports.`,
+		Example: `  # Merge a configuration scan and an image scan of the same project
+  $ trivy config --format json --output config.json ./
+  $ trivy image --format json --output image.json myapp:latest
+  $ trivy merge --format json --output merged.json config.json image.json`,
+		Args: cobra.MinimumNArgs(2),
+		PreRunE: func(cmd *cobra.Command, _ []string) error {
+			if err := mergeFlags.Bind(cmd); err != nil {
+				return xerrors.Errorf("flag bind error: %w", err)
+			}
+			return nil
+		},
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := mergeFlags.Bind(cmd); err != nil {
+				return xerrors.Errorf("flag bind error: %w", err)
+			}
+			opts, err := mergeFlags.ToOptions(args)
+			if err != nil {
+				return xerrors.Errorf("flag error: %w", err)
+			}
+
+			return mergecmd.Run(cmd.Context(), opts)
+		},
+		SilenceErrors: true,
+		SilenceUsage:  true,
+	}
+	cmd.SetFlagErrorFunc(flagErrorFunc)
+	mergeFlags.AddFlags(cmd)
+	cmd.SetUsageTemplate(fmt.Sprintf(usageTemplate, mergeFlags.Usages(cmd)))
 
 	return cmd
 }

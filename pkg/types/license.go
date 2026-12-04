@@ -31,6 +31,10 @@ type DetectedLicense struct {
 
 	// Link is a SPDX link of the license
 	Link string
+
+	// Sources records which input reports contributed this finding after a merge.
+	// Populated only by report merging (e.g. `trivy merge`).
+	Sources []FindingSource `json:",omitempty"`
 }
 
 func (DetectedLicense) FindingType() FindingType { return FindingTypeLicense }

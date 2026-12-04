@@ -1,0 +1,93 @@
+{
+  "SchemaVersion": 2,
+  "ArtifactName": "web:3.2.7",
+  "ArtifactType": "container_image",
+  "Results": [
+    {
+      "Target": "./Dockerfile",
+      "Class": "config",
+      "Type": "dockerfile",
+      "MisconfSummary": {"Successes": 0, "Failures": 3},
+      "Misconfigurations": [
+        {
+          "Type": "dockerfile",
+          "ID": "AVD-DS-0001",
+          "Title": "No HEALTHCHECK instruction",
+          "Severity": "MEDIUM",
+          "Status": "FAIL",
+          "Message": "Add a HEALTHCHECK instruction",
+          "Layer": {"Digest": "sha256:img-layer-web-frontend-1"},
+          "CauseMetadata": {
+            "Resource": "Dockerfile.",
+            "StartLine": 1,
+            "EndLine": 12,
+            "Occurrences": [
+              {
+                "Resource": "Dockerfile.",
+                "Filename": "build/context/Dockerfile",
+                "Location": {"StartLine": 1, "EndLine": 12}
+              }
+            ]
+          }
+        },
+        {
+          "Type": "dockerfile",
+          "ID": "AVD-DS-0002",
+          "Title": "No USER instruction",
+          "Severity": "HIGH",
+          "Status": "FAIL",
+          "Message": "Add a USER instruction",
+          "Layer": {"Digest": "sha256:img-layer-web-frontend-1"},
+          "CauseMetadata": {
+            "Resource": "Dockerfile.",
+            "StartLine": 1,
+            "EndLine": 12
+          }
+        },
+        {
+          "Type": "dockerfile",
+          "ID": "AVD-DS-0020",
+          "Title": "Image-only issue (web-frontend)",
+          "Severity": "CRITICAL",
+          "Status": "FAIL",
+          "Message": "This issue is only found by the image scan",
+          "CauseMetadata": {
+            "Resource": "Dockerfile.",
+            "StartLine": 15,
+            "EndLine": 16
+          }
+        }
+      ]
+    },
+    {
+      "Target": "package-lock.json",
+      "Class": "lang-pkgs",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2024-9999",
+          "PkgID": "lodash@4.17.20",
+          "PkgName": "lodash",
+          "InstalledVersion": "4.17.20",
+          "FixedVersion": "4.17.21",
+          "Severity": "HIGH",
+          "Layer": {"Digest": "sha256:img-layer-web-frontend-2"}
+        }
+      ]
+    },
+    {
+      "Target": "secrets.env",
+      "Class": "secret",
+      "Secrets": [
+        {
+          "RuleID": "aws-access-key-id",
+          "Category": "AWS",
+          "Severity": "CRITICAL",
+          "Title": "AWS Access Key ID",
+          "StartLine": 2,
+          "EndLine": 2,
+          "Match": "AKIAIOSFODNN7EXAMPLE"
+        }
+      ]
+    }
+  ]
+}
