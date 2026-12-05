@@ -1451,7 +1451,20 @@ func TestFilter(t *testing.T) {
 				PolicyFile:     tt.args.policyFile,
 			})
 			require.NoError(t, err)
+			// Fixability is derived unconditionally in Filter but is covered by
+			// pkg/fixability tests; these cases focus on filtering semantics and
+			// provide no constraints, so clear it before structural comparison.
+			stripFixability(&tt.args.report)
+			stripFixability(&tt.want)
 			assert.Equal(t, tt.want, tt.args.report)
 		})
+	}
+}
+
+func stripFixability(report *types.Report) {
+	for i := range report.Results {
+		for j := range report.Results[i].Vulnerabilities {
+			report.Results[i].Vulnerabilities[j].Fixability = nil
+		}
 	}
 }

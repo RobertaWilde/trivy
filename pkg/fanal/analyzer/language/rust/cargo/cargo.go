@@ -158,6 +158,12 @@ func (a cargoAnalyzer) removeDevDependencies(fsys fs.FS, dir string, app *types.
 				// Mark as a direct dependency
 				pkg.Indirect = false
 				pkg.Relationship = types.RelationshipDirect
+				if dep.Constraint != "" {
+					pkg.Constraints = append(pkg.Constraints, types.PackageConstraint{
+						Source: cargoTOMLPath,
+						Raw:    dep.Constraint,
+					})
+				}
 				pkgs[pkg.ID] = pkg
 				break
 			}

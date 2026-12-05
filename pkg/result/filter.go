@@ -14,6 +14,7 @@ import (
 	"golang.org/x/xerrors"
 
 	dbTypes "github.com/aquasecurity/trivy-db/pkg/types"
+	"github.com/aquasecurity/trivy/pkg/fixability"
 	"github.com/aquasecurity/trivy/pkg/types"
 	"github.com/aquasecurity/trivy/pkg/vex"
 	xslices "github.com/aquasecurity/trivy/pkg/x/slices"
@@ -55,6 +56,11 @@ func Filter(ctx context.Context, report types.Report, opts FilterOptions) error 
 	}); err != nil {
 		return xerrors.Errorf("VEX error: %w", err)
 	}
+
+	// Derive whether each advisory fixed version is reachable under the
+	// constraints recorded in the project's lock/manifest files. Runs after
+	// VEX/ignore filtering so only surviving findings are evaluated.
+	fixability.AnalyzeReport(&report, fixability.IndexFromReport(report))
 
 	return nil
 }

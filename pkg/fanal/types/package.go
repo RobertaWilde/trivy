@@ -193,6 +193,13 @@ type PackageRepository struct {
 	// Name string `json:",omitempty"`
 }
 
+// PackageConstraint is one version requirement declared for a package in the
+// project manifest. Source is typically the manifest file path.
+type PackageConstraint struct {
+	Source string `json:",omitempty"`
+	Raw    string `json:",omitempty"`
+}
+
 type Package struct {
 	ID                 string        `json:",omitempty"`
 	Name               string        `json:",omitempty"`
@@ -222,6 +229,12 @@ type Package struct {
 	// Dependencies of this package
 	// Note:　it may have interdependencies, which may lead to infinite loops.
 	DependsOn []string `json:",omitempty"`
+
+	// Constraints are the version requirements declared for this package in the
+	// project manifest (e.g. "^1.2.3" in package.json or Cargo.toml). Lock files
+	// usually pin a concrete Version; this field keeps the declared upgrade range
+	// so fixability of advisory fixed versions can be derived.
+	Constraints []PackageConstraint `json:",omitempty"`
 
 	Layer Layer `json:",omitzero"`
 
