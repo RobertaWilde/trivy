@@ -1,0 +1,17 @@
+{
+  "root": "/home/dev/feedback/uid80390",
+  "B": "/home/dev/feedback/uid80390",
+  "sha": "4feeca29f6cea6bb77cf5809dd3c24cb0c4f56d5",
+  "wslDistro": "Ubuntu-26.04",
+  "source": {
+    "owner": "aquasecurity",
+    "repo": "trivy",
+    "sha": "4feeca29f6cea6bb77cf5809dd3c24cb0c4f56d5"
+  },
+  "fork": {
+    "owner": "RobertaWilde",
+    "repo": "trivy",
+    "cloneUrl": "https://github.com/RobertaWilde/trivy.git"
+  },
+  "at": "2026-12-11T00:01:28.710Z"
+}

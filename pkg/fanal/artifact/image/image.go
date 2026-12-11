@@ -144,7 +144,7 @@ func (a Artifact) Inspect(ctx context.Context) (ref artifact.Reference, err erro
 		missingImageKey = ""
 	}
 
-	if err = a.inspect(ctx, missingImageKey, missingLayers, baseDiffIDs, layerKeyMap, configFile); err != nil {
+	if err = a.inspect(ctx, missingImageKey, layerKeys, missingLayers, baseDiffIDs, layerKeyMap, configFile); err != nil {
 		return artifact.Reference{}, xerrors.Errorf("analyze error: %w", err)
 	}
 
@@ -390,11 +390,18 @@ func (a Artifact) saveLayer(diffID string) (int64, error) {
 	return io.Copy(f, rc)
 }
 
-func (a Artifact) inspect(ctx context.Context, missingImage string, layerKeys, baseDiffIDs []string,
+// layerOS pairs a layer cache key with the OS detected in that layer.
+type layerOS struct {
+	key string
+	OS  types.OS
+}
+
+func (a Artifact) inspect(ctx context.Context, missingImage string, allLayerKeys, missingLayerKeys, baseDiffIDs []string,
 	layerKeyMap map[string]types.Layer, configFile *v1.ConfigFile) error {
 
-	var osFound types.OS
-	p := parallel.NewPipeline(a.artifactOption.Parallel, false, layerKeys, func(ctx context.Context,
+	// onResult is called in the main goroutine, so no mutex is needed.
+	layerOSes := make(map[string]types.OS, len(missingLayerKeys))
+	p := parallel.NewPipeline(a.artifactOption.Parallel, false, missingLayerKeys, func(ctx context.Context,
 		layerKey string) (any, error) {
 		layer := layerKeyMap[layerKey]
 
@@ -411,12 +418,12 @@ func (a Artifact) inspect(ctx context.Context, missingImage string, layerKeys, b
 		if err = a.cache.PutBlob(ctx, layerKey, layerInfo); err != nil {
 			return nil, xerrors.Errorf("failed to store layer: %s in cache: %w", layerKey, err)
 		}
-		return layerInfo.OS, nil
+		return layerOS{key: layerKey, OS: layerInfo.OS}, nil
 
 	}, func(res any) error {
-		// To avoid race condition, merge OS info in the onResult function (main goroutine)
-		osInfo := res.(types.OS)
-		osFound.Merge(osInfo)
+		// To avoid race condition, collect OS info in the onResult function (main goroutine)
+		los := res.(layerOS)
+		layerOSes[los.key] = los.OS
 		return nil
 	})
 
@@ -425,12 +432,38 @@ func (a Artifact) inspect(ctx context.Context, missingImage string, layerKeys, b
 	}
 
 	if missingImage != "" {
+		osFound, err := a.mergeLayerOSes(ctx, allLayerKeys, layerOSes)
+		if err != nil {
+			return xerrors.Errorf("unable to merge OS info: %w", err)
+		}
 		if err := a.inspectConfig(ctx, missingImage, osFound, configFile); err != nil {
 			return xerrors.Errorf("unable to analyze config: %w", err)
 		}
 	}
 
 	return nil
+}
+
+// mergeLayerOSes merges the OS information of all layers in layer order.
+// Layers analyzed during this run are taken from analyzedOSes, while the OS
+// information of layers already present in the cache is read back from it.
+// Merging in a fixed layer order - rather than in goroutine completion order -
+// keeps the detected OS identical across runs and independent of the cache state.
+func (a Artifact) mergeLayerOSes(ctx context.Context, layerKeys []string, analyzedOSes map[string]types.OS) (types.OS, error) {
+	var osFound types.OS
+	for _, layerKey := range layerKeys {
+		layerOS, ok := analyzedOSes[layerKey]
+		if !ok {
+			// The layer was not analyzed in this run as it is already cached.
+			blob, err := a.cache.GetBlob(ctx, layerKey)
+			if err != nil {
+				return types.OS{}, xerrors.Errorf("failed to get the layer (%s) from cache: %w", layerKey, err)
+			}
+			layerOS = blob.OS
+		}
+		osFound.Merge(layerOS)
+	}
+	return osFound, nil
 }
 
 func (a Artifact) inspectLayer(ctx context.Context, layer types.Layer, disabled []analyzer.Type) (types.BlobInfo, error) {
